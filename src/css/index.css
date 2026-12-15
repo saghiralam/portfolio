@@ -1,5 +1,118 @@
 @import "tailwindcss";
 
-body {
-    background-color: red;
+/* Class-based dark mode: <html class="dark"> (set by the script in index.html + ThemeToggle). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ─── Design tokens ─────────────────────────────────────────────
+   Change the accent colour here to re-theme the whole site
+   (these are Tailwind's indigo values). */
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji";
+
+  --color-accent-50: oklch(0.962 0.018 272.314);
+  --color-accent-100: oklch(0.93 0.034 272.788);
+  --color-accent-200: oklch(0.87 0.065 274.039);
+  --color-accent-300: oklch(0.785 0.115 274.713);
+  --color-accent-400: oklch(0.673 0.182 276.935);
+  --color-accent-500: oklch(0.585 0.233 277.117);
+  --color-accent-600: oklch(0.511 0.262 276.966);
+  --color-accent-700: oklch(0.457 0.24 277.023);
+  --color-accent-800: oklch(0.398 0.195 277.366);
+  --color-accent-900: oklch(0.359 0.144 278.697);
+
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+@utility container-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 72rem;
+  padding-inline: 1rem;
+
+  @variant sm {
+    padding-inline: 1.5rem;
+  }
+  @variant lg {
+    padding-inline: 2rem;
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* Keep anchored headings clear of the sticky navbar. */
+    scroll-padding-top: 4.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-white font-sans text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100;
+  }
+
+  ::selection {
+    @apply bg-accent-200 text-accent-900;
+  }
+}
+
+/* Alternate tinted backgrounds between sections (skips the hero and resume banner). */
+main > section:nth-of-type(even):not(#resume) {
+  @apply bg-zinc-50 dark:bg-zinc-900/40;
+}
+
+/* Hero background glow + subtle grid. */
+.hero-glow {
+  background:
+    radial-gradient(60% 50% at 70% 20%, color-mix(in oklch, var(--color-accent-500) 18%, transparent), transparent 70%),
+    radial-gradient(40% 40% at 10% 80%, color-mix(in oklch, var(--color-accent-300) 14%, transparent), transparent 70%);
+}
+.hero-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, color-mix(in oklch, currentColor 7%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklch, currentColor 7%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black, transparent);
+  color: var(--color-zinc-500);
+}
+
+/* Scroll-reveal animation used by <Reveal>. */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.6s ease-out,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal,
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .animate-fade-up {
+    animation: none;
+  }
 }
